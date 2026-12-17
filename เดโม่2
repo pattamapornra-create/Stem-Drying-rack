@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แอป + ฉาก ในหน้าเดียว · ราวตากผ้าอัจฉริยะ</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Sarabun", Arial, sans-serif;
+    background: linear-gradient(#bfe9ff, #eaf6ff);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+
+  h1 { color: #0a5a8a; margin: 0 0 6px; font-size: 24px; text-align: center; }
+  .subtitle { color: #2a6d9b; margin-bottom: 16px; font-size: 14px; text-align: center; }
+
+  /* ---------- ฉาก (stage) ---------- */
+  .stage {
+    position: relative;
+    width: min(940px, 96vw);
+    height: 460px;
+    background: linear-gradient(#8fd3f5, #d6f0ff 70%, #9fd18a 70%, #7fbf6a 100%);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(0,0,0,.18);
+  }
+
+  .sky-cloud { position: absolute; background:#fff; border-radius: 50px; opacity:.85; }
+  .cloud1 { width:130px; height:34px; top:36px; left:55%; }
+  .cloud2 { width:90px;  height:26px; top:80px; left:72%; opacity:.6; }
+
+  .sun {
+    position: absolute; width:60px; height:60px; border-radius:50%;
+    background: radial-gradient(#fff36b,#ffd93b);
+    right:50px; top:40px;
+    box-shadow:0 0 40px #ffdd55;
+    transition: opacity .6s;
+  }
+  .sun.hide { opacity:0; }
+
+  /* ---------- บ้าน (แบบสมส่วนเหมือนจริง) ---------- */
+  .shelter { position:absolute; left:0; bottom:0; width:680px; height:320px; }
+
+  .foundation { position:absolute; left:30px; bottom:1px; width:340px; height:14px;
+                background:linear-gradient(#d6cfc3,#b3aa9a); border-radius:2px; }
+
+  .wall { position:absolute; left:44px; bottom:14px; width:312px; height:230px;
+          background:linear-gradient(180deg,#f7efe2,#e5d7bf);
+          border-radius:3px 3px 0 0;
+          box-shadow: inset 0 0 0 2px rgba(0,0,0,.05); }
+  .wall-shadow { position:absolute; left:44px; top:208px; width:312px; height:12px;
+                 background:rgba(90,60,30,.10); }
+
+  .window { position:absolute; bottom:150px; width:70px; height:64px;
+            background:
+              linear-gradient(180deg,
+                transparent 0 calc(50% - 3px), #d9ecf6 calc(50% - 3px),
+                #d9ecf6 calc(50% + 3px), transparent calc(50% + 3px)),
+              #bfe9ff;
+            border:4px solid #fdfbf7; border-radius:3px;
+            box-shadow:0 3px 6px rgba(0,0,0,.15); }
+  .window.w1 { left:64px; }
+  .window.w2 { left:270px; }
+  .window::after { content:""; position:absolute; left:50%; top:0; bottom:0;
+                   width:4px; margin-left:-2px; background:#d9ecf6; }
+  .window::before { content:""; position:absolute; left:-5px; right:-5px; bottom:-9px;
+                    height:9px; background:#e8e0d0; border-radius:2px; }
+
+  .door { position:absolute; left:150px; bottom:16px; width:76px; height:150px;
+          background:linear-gradient(90deg,#8a5a33,#a06b3c 60%,#8a5a33);
+          border:3px solid #6f4426; border-radius:4px 4px 0 0; }
+  .door::before { content:""; position:absolute; left:50%; top:6px; bottom:10px;
+                  width:2px; margin-left:-1px; background:rgba(255,255,255,.25); }
+  .door::after { content:""; position:absolute; right:14px; top:70px; width:8px; height:8px;
+                 border-radius:50%; background:#ffd66b; box-shadow:0 0 4px rgba(0,0,0,.4); }
+
+  .step { position:absolute; left:140px; bottom:0; width:96px; height:10px;
+          background:#b0aaa0; border-radius:2px; box-shadow:0 2px 3px rgba(0,0,0,.2); }
+
+  .roof { position:absolute; left:-6px; top:-105px; width:0; height:0;
+          border-left:206px solid transparent; border-right:206px solid transparent;
+          border-bottom:180px solid #c24b3d; z-index:2; }
+  .roof-rim { position:absolute; left:-12px; top:70px; width:420px; height:10px;
+              background:#a83b2e; border-radius:2px; z-index:2; }
+  .chimney { position:absolute; left:250px; top:-85px; width:30px; height:64px;
+             background:linear-gradient(90deg,#b35f4b,#c9715a 70%,#a4523f);
+             border-radius:3px; z-index:3; }
+  .chimney::before { content:""; position:absolute; left:-4px; right:-4px; top:-2px;
+                     height:12px; background:#8f4534; border-radius:3px; }
+
+  .carport { position:absolute; left:355px; top:80px; width:300px; height:18px;
+             background: repeating-linear-gradient(90deg,#4a5d6b 0 20px,#3d4f5c 20px 40px);
+             border-radius:6px 6px 0 0; box-shadow:0 4px 8px rgba(0,0,0,.2);
+             z-index:4; }
+  .carport-front { position:absolute; left:360px; top:300px; width:300px; height:12px;
+                   background:#2f3e4a; border-radius:0 0 6px 6px; z-index:4; }
+  .cpost { position:absolute; top:300px; width:14px; height:160px;
+           background:linear-gradient(90deg,#8a8a8a,#5c5c5c); border-radius:3px;
+           z-index:4; }
+  .cpost.p1 { left:356px; }
+  .cpost.p2 { left:650px; }
+
+  .rack {
+    position:absolute; left:700px; top:340px;
+    width:170px; height:120px;
+    transform:translateX(0);
+    transition: transform 1.3s cubic-bezier(.5,0,.3,1);
+    z-index:3;
+  }
+  .rack.retracted { transform: translateX(-270px); }
+
+  .rail { position:absolute; left:10px; top:0; width:150px; height:12px;
+          background:linear-gradient(#5a5a5a,#3a3a3a); border-radius:6px; }
+  .leg { position:absolute; top:12px; width:12px; height:96px;
+         background:linear-gradient(90deg,#6a6a6a,#454545); border-radius:3px; }
+  .leg.l1 { left:12px; } .leg.l2 { left:146px; }
+  .wheel { position:absolute; width:22px; height:22px; border-radius:50%;
+           background:#222; border:4px solid #999; bottom:0; }
+  .wheel::after { content:""; position:absolute; left:50%; top:50%; width:7px; height:7px;
+                  margin:-3.5px 0 0 -3.5px; border-radius:50%; background:#777; }
+  .wheel.w1 { left:8px; } .wheel.w2 { left:140px; }
+
+  .clothes { position:absolute; top:14px; width:42px; height:56px; }
+  .clothes .peg { position:absolute; top:-9px; left:50%; width:16px; height:9px;
+                  margin-left:-8px; background:#ffca3a; border-radius:3px; }
+  .clothes::before { content:""; position:absolute; top:2px; left:50%; width:3px;
+                     height:50px; margin-left:-1.5px; background:rgba(0,0,0,.08); }
+  .shirt { border-radius:8px 8px 4px 4px; }
+  .pants { border-radius:8px 8px 6px 6px;
+           background: linear-gradient(90deg,#7bcf6b 0 42%, #a4e69b 42% 58%, #7bcf6b 58% 100%); }
+  .c1 { left:24px;  background:#f25c5c; }
+  .c2 { left:64px;  background:#4da3ff; }
+  .c3 { left:104px; background:#7bcf6b; }
+
+  /* ---------- ฝน ---------- */
+  .rain { position:absolute; top:-40px; width:3px; height:26px;
+          background:linear-gradient(#7fc9ff,#4a90d9); border-radius:3px;
+          opacity:0; pointer-events:none; z-index:5; }
+  .raining .rain { animation: fall 0.9s linear infinite; opacity:1; }
+  @keyframes fall { to { transform: translateY(540px); } }
+
+  .overlay-note {
+    position:absolute; top:12px; left:50%; transform:translateX(60%);
+    background:rgba(0,0,0,.55); color:#fff; padding:8px 16px; border-radius:20px;
+    font-size:15px; font-weight:600; opacity:0; transition:opacity .5s; z-index:6;
+    pointer-events:none; white-space:nowrap;
+  }
+  .overlay-note.show { opacity:1; }
+
+  /* ---------- แผงควบคุมแบบแอปมือถือ ---------- */
+  .app {
+    width: min(940px, 96vw);
+    margin-top: 16px;
+    background:#fff;
+    border-radius: 16px;
+    box-shadow: 0 8px 26px rgba(0,0,0,.16);
+    overflow: hidden;
+  }
+  .appbar { background:linear-gradient(135deg,#0a5a8a,#2f9e44); color:#fff;
+            padding:12px 16px; display:flex; align-items:center; gap:10px; }
+  .appbar .logo { width:36px; height:36px; border-radius:10px; background:#fff;
+                  display:flex; align-items:center; justify-content:center; font-size:18px; }
+  .appbar .t { font-weight:800; font-size:16px; }
+  .appbar .t small { display:block; font-weight:500; font-size:11px; opacity:.9; }
+  .appbar .chip { margin-left:auto; background:rgba(255,255,255,.22); padding:4px 12px;
+                  border-radius:20px; font-size:12px; font-weight:700; }
+
+  .app-body {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+    gap: 14px;
+    padding: 16px;
+  }
+  .ph-sec { background:#f4f8fc; border-radius:12px; padding:12px; }
+  .ph-title { font-size:12px; font-weight:800; color:#5a7a92; text-transform:uppercase;
+              letter-spacing:.5px; margin-bottom:8px; }
+  .hint { font-size:11px; color:#778; color:#7a8aa0; margin-top:6px; line-height:1.4; }
+
+  .btn-group { display:flex; gap:8px; flex-wrap:wrap; }
+  button {
+    padding:10px 14px; border:none; border-radius:10px; cursor:pointer;
+    font-size:14px; font-weight:600; color:#fff; transition: transform .08s, opacity .2s;
+    flex:1;
+  }
+  button:active { transform:scale(.95); }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  .btn-in  { background:#c92a2a; }
+  .btn-out { background:#1864ab; }
+
+  .switch { position:relative; display:inline-block; width:74px; height:34px; vertical-align:middle; }
+  .switch input { display:none; }
+  .slider { position:absolute; inset:0; background:#adb5bd; border-radius:34px; transition:.3s; }
+  .slider::before { content:""; position:absolute; width:26px; height:26px; left:4px; top:4px;
+                    background:#fff; border-radius:50%; transition:.3s; }
+  .switch input:checked + .slider { background:#2f9e44; }
+  .switch input:checked + .slider::before { transform: translateX(40px); }
+  .mode-label { margin-left:8px; font-weight:800; }
+
+  .led { display:inline-block; width:14px; height:14px; border-radius:50%;
+         background:#adb5bd; margin-right:6px; vertical-align:middle; transition:.3s; }
+  .led.on { background:#ff3b3b; box-shadow:0 0 12px #ff3b3b; }
+  .status-text { font-size:14px; font-weight:700; }
+  .sensor { font-size:13px; color:#5a7a92; margin-top:8px; }
+
+  .rainbar { height:14px; background:#e7f3fb; border-radius:10px; overflow:hidden; border:1px solid #cfe4f0; margin-top:10px;}
+  .rainbar > div { height:100%; width:0; background:linear-gradient(#4aa3e0,#2f7edb); transition:width .3s; }
+  .rainbar-val { font-size:13px; color:#2a6d9b; margin-top:4px; }
+
+  @media (max-width: 640px) {
+    .stage { height: 380px; }
+  }
+</style>
+</head>
+<body>
+
+  <h1>แอป + ฉาก หน้าเดียว &middot; ราวตากผ้าอัจฉริยะแบบเคลื่อนย้ายได้</h1>
+  <div class="subtitle">กด "ฝนตก" ในแอป แล้วดูราวตากผ้าเลื่อนเก็บเข้าใต้หลังคาอัตโนมัติ (ไม่ต้องเปิด 2 หน้าจอ)</div>
+
+  <!-- ฉากบ้าน -->
+  <div class="stage" id="stage">
+    <div class="sun" id="sun"></div>
+    <div class="sky-cloud cloud1"></div>
+    <div class="sky-cloud cloud2"></div>
+
+    <div class="shelter">
+      <div class="foundation"></div>
+      <div class="wall"></div>
+      <div class="wall-shadow"></div>
+      <div class="window w1"></div>
+      <div class="window w2"></div>
+      <div class="step"></div>
+      <div class="door"></div>
+      <div class="roof"></div>
+      <div class="roof-rim"></div>
+      <div class="chimney"></div>
+      <div class="carport"></div>
+      <div class="carport-front"></div>
+      <div class="cpost p1"></div>
+      <div class="cpost p2"></div>
+    </div>
+
+    <div class="rack" id="rack">
+      <div class="rail"></div>
+      <div class="leg l1"></div>
+      <div class="leg l2"></div>
+      <div class="clothes shirt c1"><div class="peg"></div></div>
+      <div class="clothes shirt c2"><div class="peg"></div></div>
+      <div class="clothes pants c3"><div class="peg"></div></div>
+      <div class="wheel w1"></div>
+      <div class="wheel w2"></div>
+    </div>
+
+    <div id="rainLayer" style="position:absolute; inset:0; pointer-events:none;"></div>
+    <div class="overlay-note" id="note"></div>
+  </div>
+
+  <!-- แผงควบคุมแบบแอปมือถือ -->
+  <div class="app">
+    <div class="appbar">
+      <div class="logo">🧺</div>
+      <div class="t">ราวตากผ้าอัจฉริยะ<small>Smart Mobile Drying Rack · ควบคุม</small></div>
+      <span class="chip">● ออนไลน์</span>
+    </div>
+
+    <div class="app-body">
+      <div class="ph-sec">
+        <div class="ph-title">สถานะราว</div>
+        <div><span class="led" id="led"></span><span class="status-text" id="statusText">กำลังตากผ้า (ราวอยู่ด้านนอก)</span></div>
+        <div class="sensor" id="sensorText">เซนเซอร์: ✅ แห้ง</div>
+      </div>
+
+      <div class="ph-sec">
+        <div class="ph-title">โหมดการทำงาน</div>
+        <label class="switch"><input type="checkbox" id="modeSwitch" checked><span class="slider"></span></label>
+        <span class="mode-label" id="modeLabel">อัตโนมัติ</span>
+        <div class="hint">อัตโนมัติ = เจอฝน/พยากรณ์ฝน ราวเก็บเอง · แมนนวล = กดสั่งเอง</div>
+      </div>
+
+      <div class="ph-sec">
+        <div class="ph-title">ทำให้ฝนตก (สาธิต)</div>
+        <div class="btn-group">
+          <button class="btn-in" id="rainOn">☔ ฝนตก</button>
+          <button class="btn-out" id="rainOff">☀️ ฝนหยุด</button>
+        </div>
+        <div class="rainbar"><div id="rainFill"></div></div>
+        <div class="rainbar-val" id="rainVal">ความแรงฝน: 0%</div>
+      </div>
+
+      <div class="ph-sec">
+        <div class="ph-title">สั่งมือ (แมนนวล)</div>
+        <div class="btn-group">
+          <button class="btn-in" id="btnIn" disabled>🧺 เก็บผ้า</button>
+          <button class="btn-out" id="btnOut" disabled>☀️ ออกตาก</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // สร้างเม็ดฝน
+  const rainLayer = document.getElementById('rainLayer');
+  for (let i = 0; i < 60; i++) {
+    const d = document.createElement('div');
+    d.className = 'rain';
+    d.style.left = (Math.random()*100) + '%';
+    d.style.animationDelay = (Math.random()*0.9) + 's';
+    d.style.animationDuration = (0.7 + Math.random()*0.4) + 's';
+    rainLayer.appendChild(d);
+  }
+
+  const rack = document.getElementById('rack');
+  const stage = document.getElementById('stage');
+  const note = document.getElementById('note');
+  const sun = document.getElementById('sun');
+  const led = document.getElementById('led');
+  const statusText = document.getElementById('statusText');
+  const sensorText = document.getElementById('sensorText');
+  const rainFill = document.getElementById('rainFill');
+  const rainVal = document.getElementById('rainVal');
+  const modeSwitch = document.getElementById('modeSwitch');
+  const modeLabel = document.getElementById('modeLabel');
+  const btnIn = document.getElementById('btnIn');
+  const btnOut = document.getElementById('btnOut');
+
+  let autoMode = true;
+  let raining = false;
+  let retracted = false;
+
+  function setRain(value) {
+    raining = value;
+    stage.classList.toggle('raining', value);
+    sun.classList.toggle('hide', value);
+    const rainLevel = value ? 100 : 0;
+    rainFill.style.width = rainLevel + '%';
+    rainVal.textContent = 'ความแรงฝน: ' + rainLevel + '%';
+    sensorText.textContent = value ? 'เซนเซอร์: 💧 เปียก (เจอฝน)' : 'เซนเซอร์: ✅ แห้ง';
+    updateLED();
+  }
+
+  function setRetracted(v, msg) {
+    retracted = v;
+    rack.classList.toggle('retracted', v);
+    statusText.textContent = v ? 'เก็บผ้าเข้าที่กำบัง (ราวอยู่ด้านใน)' : 'กำลังตากผ้า (ราวอยู่ด้านนอก)';
+    showNote(msg || (v ? '⛈️ ตรวจพบฝน → เก็บผ้าเข้าที่กำบัง' : '☀️ อากาศแห้ง → เลื่อนราวออกไปตาก'));
+    updateLED();
+  }
+
+  function updateLED() {
+    led.classList.toggle('on', retracted);
+  }
+
+  function showNote(text) {
+    note.textContent = text;
+    note.classList.add('show');
+    setTimeout(() => note.classList.remove('show'), 1600);
+  }
+
+  function updateUI() {
+    modeLabel.textContent = autoMode ? 'อัตโนมัติ' : 'แมนนวล';
+    btnIn.disabled = autoMode;
+    btnOut.disabled = autoMode;
+  }
+
+  // การตัดสินใจหลัก (เหมือน logic ใน ESP32)
+  function decide() {
+    if (autoMode) {
+      if (raining && !retracted) {
+        setRetracted(true, '⛈️ ตรวจพบฝน → เก็บผ้าเข้าที่กำบัง');
+      } else if (!raining && retracted) {
+        setRetracted(false);
+      }
+    }
+  }
+
+  modeSwitch.addEventListener('change', () => {
+    autoMode = modeSwitch.checked;
+    updateUI();
+    decide();
+  });
+
+  document.getElementById('rainOn').addEventListener('click', () => { setRain(true);  decide(); });
+  document.getElementById('rainOff').addEventListener('click', () => { setRain(false); decide(); });
+
+  btnIn.addEventListener('click', () => setRetracted(true));
+  btnOut.addEventListener('click', () => setRetracted(false));
+
+  // เปิดแบบตั้งต้น: ถ้า URL มี ?rain ให้เปิดมาที่ฝนกำลังตก
+  if (location.search.indexOf('rain') > -1) {
+    setRain(true);
+    decide();
+  }
+
+  updateUI();
+</script>
+</body>
+</html>
